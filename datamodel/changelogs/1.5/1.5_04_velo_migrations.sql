@@ -1,4 +1,4 @@
--- 
+--
 UPDATE signalo_db.sign
 	SET fk_official_sign='4.50.1-1'
 	WHERE fk_official_sign='4.50.1';
