@@ -9,7 +9,10 @@ SELECT
   az.needs_validation,
   ST_MakeLine(
   ST_Force2D(su.geometry), 
-  ST_SetSRID(St_MakePoint(ST_X(su.geometry) + 10 * sin(radians(az.azimut)), ST_Y(su.geometry) + 10 *cos(radians(az.azimut))), 2056))::geometry(LineString, 2056) as geometry
+    ST_SetSRID(St_MakePoint(
+        ST_X(su.geometry) + 10 * sin(radians(az.azimut)), 
+        ST_Y(su.geometry) + 10 * cos(radians(az.azimut))), 2056)
+    )::geometry(LineString, 2056) as geometry
 FROM signalo_db.azimut az
 INNER JOIN signalo_db.support su ON az.fk_support = su.id;
 
@@ -25,7 +28,7 @@ CREATE FUNCTION signalo_app.ft_azimut_insert() RETURNS trigger
         END IF;
         SELECT id FROM signalo_db.support s WHERE ST_Equals(s.geometry, ST_StartPoint(NEW.geometry)) INTO support_id;
         IF support_id IS NULL THEN
-            INSERT INTO signalo_db.support (geometry) VALUES (ST_StartPoint(NEW.geometry)) RETURNING id INTO support_id;
+            INSERT INTO signalo_db.support (geometry) VALUES (ST_Force3D(ST_StartPoint(NEW.geometry))) RETURNING id INTO support_id;
             IF support_id IS NULL THEN
                 RAISE EXCEPTION 'Could not create a support';
             END IF;
