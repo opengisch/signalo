@@ -43,6 +43,8 @@ jobs:
       QGS_PROJECT_TITLE: SIGNALO
       PGSERVICE: pg_signalo
       DB_NAME: signalo
+      # secrets are empty on PRs from forks and from Dependabot
+      HAS_TX_TOKEN: ${{ secrets.TX_TOKEN != '' }}
 
     steps:
       - name: Checkout code
@@ -74,6 +76,7 @@ jobs:
         run: ../tx push --source
 
       - name: Compile Translations (fetch translated content)
+        if: env.HAS_TX_TOKEN == 'true'
         working-directory: project
         env:
           TX_TOKEN: ${{ secrets.TX_TOKEN }}
