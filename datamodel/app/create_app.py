@@ -32,6 +32,7 @@ class Hook(HookBase):
         cwd = Path(__file__).parent.resolve()
 
         self.execute(cwd / "create_schema.sql")
+        self.execute(cwd / "triggers.sql")
         self.execute(cwd / "vw_validation.sql")
         self.execute(cwd / "vw_azimut_edit.sql")
 
