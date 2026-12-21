@@ -119,6 +119,35 @@ class TestViews(unittest.TestCase, DbTestBase):
         self.check({"rank": 5, "comment": "200 5"}, "frame", frame_ids[200][5])
         self.check({"rank": 6, "comment": "100 3"}, "frame", frame_ids[100][3])
 
+    def test_move_frame_to_azimut_without_frames(self):
+        support_id = self.insert_check(
+            "support",
+            {
+                "geometry": self.execute_select(
+                    "ST_SetSRID(ST_MakePoint(2600000, 1200000), 2056)"
+                )
+            },
+        )
+        full = self.insert_check("azimut", {"azimut": 100, "fk_support": support_id})
+        empty = self.insert_check("azimut", {"azimut": 200, "fk_support": support_id})
+
+        row = {
+            "fk_azimut": full,
+            "fk_frame_type": 1,
+            "fk_frame_fixing_type": 1,
+            "fk_status": 1,
+        }
+        frame_ids = {}
+        for i in (1, 2):
+            row["rank"] = i
+            row["comment"] = str(i)
+            frame_ids[i] = self.insert("frame", row)
+
+        self.update("frame", {"fk_azimut": empty}, frame_ids[1])
+
+        self.check({"fk_azimut": empty, "rank": 1}, "frame", frame_ids[1])
+        self.check({"fk_azimut": full, "rank": 1}, "frame", frame_ids[2])
+
 
 if __name__ == "__main__":
     unittest.main()
